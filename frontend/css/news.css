@@ -1,0 +1,127 @@
+#map {
+  width: 100%;
+  height: 900px;
+}
+.ch_link{
+  color:#ffffff
+}
+
+/* bodyタグのテキストに影を入れる */
+body {
+  font-family:'Century Gothic';
+  text-shadow: 0 .05rem .1rem rgba(0, 0, 0, .5);
+}
+
+.news_page{
+  font-family: Arial, sans-serif; padding: 1rem; 
+}
+#news-list{
+  font-size: 35px;
+  padding-top: 10px;
+  padding-bottom: 400px;
+  text-align: center;
+}
+
+.login-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.delete-button {
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+
+.header{
+  background-color:#000000;
+  height: 120px;
+}
+
+.header-logo{
+  font-size:55px;
+  color: #fff;
+  float:left;
+  padding:22px 20px;
+  border-bottom-color: rgba(255, 255, 255, .5);
+}
+
+.header-logo img{
+  padding-top: 9px;
+  padding-left: 15px;
+  width: 50px;
+  height: auto;
+}
+
+.logout{
+  color: #fff;
+  font-size: 25px;
+  float:right;
+  padding:33px 25px;
+}
+
+.header-list li{
+  list-style: none;
+  font-size: 25px;
+  float:left;
+  padding:33px 25px;
+}
+
+/* main部分 */
+.main-container{
+  font-size: 45px;
+  text-align: center;
+}
+
+.main-container h1{
+  font-size: 35px;
+  padding-top: 50px;
+  padding-bottom: 50px;
+}
+
+.main-title{
+  padding-top: 30px;
+  height: 150px;
+  font-size: 65px;
+  text-align: center
+}
+
+.main-menu{
+  font-size: 35px;
+  padding-bottom: 50px;
+  text-align: center;
+}
+
+.main-img{
+  padding-bottom: 100px;
+  height: 750px;
+  width: auto;
+}
+
+
+/* footer部分 */
+.footer{
+  background-color:#000000;
+  height: 140px;
+}
+
+.footer-list li{
+  color: #fff;
+  list-style: none;
+  font-size: 25px;
+  float:left;
+  padding:50px 50px;
+}
+
+/*これはch.html*/
+.ch main-container{
+  font-size: 90px;
+  text-align: center;
+}

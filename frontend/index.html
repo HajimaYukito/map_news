@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="text/javascript" src="/js/general.js"></script>
+    <script type="text/javascript" src="/js/api.js"></script>
+
+     
+    <title>Document</title>
+    <link rel="stylesheet" href="/css/news.css">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+</head>
+<body class="index">
+    <div class="header">
+      <div class="header-container">
+          <div class="header-logo">
+            <img src="/photo/earth001.png" alt="" onclick="home()">
+          </div> 
+          <div class="header-logo">
+            MAP-NEWS
+          </div>
+          <div class="header-list">
+              <ul>
+                  <li>
+                      <a href="ch.html" class="ch_link" style="text-decoration:none;">始めてご利用の方へ</a>
+                  </li>
+              </ul>
+          </div>
+          <div >
+            <a href="#" onclick="logout()" style="text-decoration:none;" class="logout">ログアウト</a>
+          </div>
+      </div>        
+    </div>
+    <div>
+        <h1 id="welcome"></h1>
+    </div>
+    <div class="main">
+        <div class="main-container">
+            <div class="main-title">
+              新しいニュース体験を！
+            </div>
+            <div id="map"></div>
+            <div id="news-list">国をクリックするとその国のニュースが表示されます!!</div>
+
+            <div class="main-title">
+              ニュースを自分で作ろう！！
+            </div>
+        </div>
+    </div>
+
+   
+
+    <div class="footer">
+        <div class="footer-container">
+            <div class="footer-list">
+                <ul>
+                    <li>お問い合わせ</li>
+                    <li>プライバシーポリシー</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+<br>
+<br>
+<br>
+
+
+  
+</body>
+<script>
+  // ログインしていない場合、ログインページに移動
+  if (!checkLogin()) {
+    handleLoginError()
+  }
+
+
+  // ユーザー情報を取得
+  getMeApi().then(data => {
+    console.log("data:", data)// この中の data は「関数の引数」であり、APIの結果（オブジェクト）を受け取っています
+    const welcomeH1 = document.getElementById('welcome')
+    welcomeH1.innerText = `ようこそ、${data.nickname}さん`
+  })
+
+
+</script>
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+<script>
+//MAPBOX GLに国境レイヤーを追加
+mapboxgl.accessToken = 'pk.eyJ1IjoieWF0dWthIiwiYSI6ImNtYml6NjZ0cTBhcGcybHB6ZmhobDQ1cWQifQ.OQatL7SNlDmk-zaaD0FAGw';
+
+// 地図の初期化
+const map = new mapboxgl.Map({
+    container: 'map',
+    style: 'mapbox://styles/mapbox/streets-v12',
+    center: [-74.006, 40.7128],
+    zoom: 1
+});
+// ISO alpha-3 → alpha-2簡易マップ（必要な国だけ追加で拡張）
+//なんでこんな↓作業してるのか、Mapboxは国に関するデータを取得する際iso3で抽出されるが、NewsAPIでHTTPリクエストをするにあたり必要なのはiso2形式だから
+const isoAlpha3To2 = {
+    'JPN': 'jp',
+    'USA': 'us',
+    'GBR': 'gb',
+    'FRA': 'fr',
+    'DEU': 'de',
+    'CHN': 'cn',
+    'KOR': 'kr',
+    'CAN': 'ca',
+    'AUS': 'au',
+    'IND': 'in'
+};
+
+const apiKey = '68238d35f1a94cc483f682aa7678abfe';
+
+map.on('load', () => {
+  map.addSource('countries', {//これは Mapbox GL JS のメソッドで、地図上で使うデータ（ソース）を登録するためのもの。'countries'はソース名。あとでレイヤーで参照するときに使います。ユニークである必要があります
+    type: 'vector',//データの種類を指定。ここでは「ベクターデータ」。他にも 'geojson', 'raster', 'image' など
+    url: 'mapbox://mapbox.country-boundaries-v1'//Mapbox がホストしている 国境線ベクターデータセット。これは Mapbox の提供するタイルセットID
+  });
+
+  map.addLayer({//地図にレイヤー（視覚的な表示要素）を追加
+    id: 'countries',//このレイヤーのIDは「countries」。後で参照するために使う名前
+    type: 'fill',//塗りつぶしレイヤー（国の内部を色で塗る）
+    source: 'countries',//先ほど追加した countries ソースを使う
+    'source-layer': 'country_boundaries',//ベクターソース内の country_boundaries というレイヤーを参照
+    paint: {//地図の見た目（スタイル）を設定。
+      'fill-color': 'rgba(0,0,0,0.1)',//国境線の中を 薄い黒（透明度10%） で塗る
+      'fill-outline-color': 'rgba(0,0,0,0.1)'
+    }
+  });
+
+  map.addLayer({//新たにもう一つのレイヤーを追加（こちらはハイライト用）
+    id: 'countries-highlighted',//レイヤーのIDは countries-highlighted
+    type: 'fill',//塗りつぶしレイヤー
+    source: 'countries',
+    'source-layer': 'country_boundaries',
+    paint: {//色は紫系で、透明度75%。選択された国を目立たせる目的
+      'fill-color': '#6e599f',
+      'fill-outline-color': '#484896',
+      'fill-opacity': 0.75
+    },
+    filter: ['in', 'iso_3166_1_alpha_3', '']//表示対象を ISO 3166-1 アルファ3コード（例：USA, JPN）でフィルタ。現時点では空文字なので、何も表示されない状態
+  });
+
+  map.on('click', (e) => {//地図上でクリックしたときの処理を定義
+    const features = map.queryRenderedFeatures(e.point, { layers: ['countries'] });//クリックした位置（e.point）にある「countries」レイヤーの国情報を取得.
+  if (features.length) {//国がクリックされた場合（何かがヒットしたら）。
+    const iso3 = features[0].properties.iso_3166_1_alpha_3;//.propertiesは、そのフィーチャーに付随する属性情報（国コード、国名など）を含むオブジェクト。iso_3166_1_alpha_3でヒットした国の ISO 3桁コード（例：USA, JPN）を取得
+    const iso2 = isoAlpha3To2[iso3];//そのコードを ISO 2桁コード（例：US, JP）に変換（変換用の辞書がどこかに定義されている前提）
+
+    if (!iso2) {
+      alert('ニュース取得対象外の国です');
+      return;
+    }
+
+    fetch(`https://newsapi.org/v2/top-headlines?country=${iso2}&apiKey=${apiKey}`)//NewsAPIに対して、対象国のトップニュースを取得するHTTPリクエストを送信
+      .then(response => response.json())//レスポンスをJson形式に変換
+      .then(data => {
+        if (data.articles && data.articles.length > 0) {//ニュースが存在すれば（配列が空でなければ）
+          //localStorage に記事データを保存
+          localStorage.setItem('newsData', JSON.stringify(data.articles));
+          //別ページにリダイレクト
+          location.href = 'news_page.html';
+        } else {
+          alert('ニュースが見つかりませんでした');
+        }
+    })
+    .catch(error => {
+      console.error(error);
+      alert('ニュース取得中にエラーが発生しました');
+    });
+  }
+})
+});
+</script>
+
+</html>

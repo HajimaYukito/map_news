@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News e</title>
+    <script type="text/javascript" src="/js/api.js"></script>
+    <link rel="stylesheet" href="css/news.css">
+</head>
+<style>
+  .article { margin-bottom: 1rem; }
+  .article a { font-weight: bold; text-decoration: none; color: #333; }
+</style>
+<body class="news_page">
+    <div class="header">
+        <div class="header-container">
+            <div class="header-logo">
+                <img src="/photo/earth001.png" onclick="home()" alt="" >
+            </div> 
+            <div class="header-logo">
+                MAP-NEWS
+            </div>
+        </div>
+    </div>
+    <div class="main">
+        <div class="main-container">
+            <h1>選択した国のニュース</h1>
+            <div id="news-list">読み込み中...</div>
+        </div>
+    </div>
+    
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('newsData');
+        const articles = saved ? JSON.parse(saved) : [];
+
+        const newsList = document.getElementById('news-list');
+    if (articles.length === 0) {
+        newsList.innerHTML = '<p>ニュースが見つかりません。</p>';
+        return;
+    }
+
+    newsList.innerHTML = '';
+    articles.forEach(article => {
+        const div = document.createElement('div');
+        div.classList.add('article');
+        div.innerHTML = `
+            <a href="${article.url}" target="_blank">${article.title}</a><br>
+            <small>${article.source.name}</small><br>${article.description || ''}
+        `;
+        newsList.appendChild(div);
+    });
+  });
+</script>
+</body>
+</html>
